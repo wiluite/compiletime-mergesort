@@ -1,7 +1,6 @@
 # Compile-time MergeSort
 
-Моя реализация во многом на основе примитивов из книги Йосьюттиса по шаблонам, 
-плюс хитрости перевода из run-time в compile-time.
+Моя реализация во многом на основе примитивов из книги Йосьюттиса по шаблонам, плюс сноровка конверсии из run-time.
 
 Модуль реализации.
 
@@ -52,17 +51,17 @@ struct CT_Parts {
 
 // Первичный шаблон, совмещенный с рекурсивным случаем
 template <class SourceList, class Left = EmptyList<SourceList>, std::size_t index = ListSize<SourceList> / 2>
-struct CT_divide_2T : CT_divide_2T<PopFront<SourceList>, PushBack<Left, Front<SourceList>>, index - 1> {};
+struct CT_SplitT : CT_SplitT<PopFront<SourceList>, PushBack<Left, Front<SourceList>>, index - 1> {};
 
 // Базовый случай когда половина исходного списка переброшена в левый список
 template <class SourceList, class Left>
-struct CT_divide_2T<SourceList, Left, 0> {
+struct CT_SplitT<SourceList, Left, 0> {
     using type = CT_Parts<Left, SourceList>;
 };
 
 // Шаблон псевдонима
 template <class L>
-using CT_divide_2 = typename CT_divide_2T<L>::type;
+using CT_Split = typename CT_SplitT<L>::type;
 
 // Реализация главного алгоритма сортировки слиянием
 
@@ -77,7 +76,7 @@ using CT_MergeSort = typename CT_MergeSortT<L, Compare, ListSize<L>>::type;
 // Рекурсивный случай
 template <class L, template <class, class> class Compare, int ListSize>
 struct CT_MergeSortT {
-    using LeftRight = CT_divide_2<L>;
+    using LeftRight = CT_Split<L>;
     using Left = CT_MergeSort<typename LeftRight::Left, Compare>;
     using Right = CT_MergeSort<typename LeftRight::Right, Compare>;
     using type = CT_Merge<Left, Right, Compare>;
@@ -122,10 +121,10 @@ static_assert(is_same_v<CT_Merge<List<char, double>, List<short, int>, CT_CMP>, 
 static_assert(is_same_v<CT_Merge<index_sequence<1, 3, 5>, index_sequence<2, 4, 6>, CT_CMP>, index_sequence<1, 2, 3, 4, 5, 6>>);
 
 // Проверка разделения списка на левую и правую половины
-static_assert(is_same<CT_divide_2<List<int, int, char, char> >::Left, List<int, int>>::value);
-static_assert(is_same<CT_divide_2<List<int, int, char, char> >::Right, List<char, char>>::value);
-static_assert(is_same<CT_divide_2<index_sequence<1, 2, 3, 4, 5> >::Left, index_sequence<1, 2>>::value);
-static_assert(is_same<CT_divide_2<index_sequence<1, 2, 3, 4, 5> >::Right, index_sequence<3, 4, 5>>::value);
+static_assert(is_same<CT_Split<List<int, int, char, char> >::Left, List<int, int>>::value);
+static_assert(is_same<CT_Split<List<int, int, char, char> >::Right, List<char, char>>::value);
+static_assert(is_same<CT_Split<index_sequence<1, 2, 3, 4, 5> >::Left, index_sequence<1, 2>>::value);
+static_assert(is_same<CT_Split<index_sequence<1, 2, 3, 4, 5> >::Right, index_sequence<3, 4, 5>>::value);
 
 // Проверка алгоритма MergeSort.
 static_assert(std::is_same_v<CT_MergeSort<List<std::string, char, double, short>, CT_CMP>, List<char, short, double, std::string> >);

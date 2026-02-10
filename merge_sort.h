@@ -44,17 +44,17 @@ struct CT_Parts {
 
 // Первичный шаблон, совмещенный с рекурсивным случаем
 template <class SourceList, class Left = EmptyList<SourceList>, std::size_t index = ListSize<SourceList> / 2>
-struct CT_divide_2T : CT_divide_2T<PopFront<SourceList>, PushBack<Left, Front<SourceList>>, index - 1> {};
+struct CT_SplitT : CT_SplitT<PopFront<SourceList>, PushBack<Left, Front<SourceList>>, index - 1> {};
 
 // Базовый случай когда половина исходного списка переброшена в левый список
 template <class SourceList, class Left>
-struct CT_divide_2T<SourceList, Left, 0> {
+struct CT_SplitT<SourceList, Left, 0> {
     using type = CT_Parts<Left, SourceList>;
 };
 
 // Шаблон псевдонима
 template <class L>
-using CT_divide_2 = typename CT_divide_2T<L>::type;
+using CT_Split = typename CT_SplitT<L>::type;
 
 // Реализация главного алгоритма сортировки слиянием
 
@@ -69,7 +69,7 @@ using CT_MergeSort = typename CT_MergeSortT<L, Compare, ListSize<L>>::type;
 // Рекурсивный случай
 template <class L, template <class, class> class Compare, int ListSize>
 struct CT_MergeSortT {
-    using LeftRight = CT_divide_2<L>;
+    using LeftRight = CT_Split<L>;
     using Left = CT_MergeSort<typename LeftRight::Left, Compare>;
     using Right = CT_MergeSort<typename LeftRight::Right, Compare>;
     using type = CT_Merge<Left, Right, Compare>;
