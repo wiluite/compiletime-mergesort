@@ -37,3 +37,7 @@ struct EmptyListT;
 template <class L>
 using EmptyList = typename EmptyListT<L>::type;
 
+template <class L>
+struct ContainsOne {
+    static constexpr bool value = IsEmpty<PopFront<L>>::value;
+};

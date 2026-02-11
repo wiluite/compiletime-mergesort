@@ -66,32 +66,26 @@ using CT_Split = typename CT_SplitT<L>::type;
 // Реализация главного алгоритма сортировки слиянием
 
 // Первичный шаблон
-template <class L, template <class, class> class Compare, int ListSize>
+template <class L, template <class, class> class Compare, bool = IsEmpty<L>::value or ContainsOne<L>::value>
 struct CT_MergeSortT;
 
 // Шаблон псевдонима
 template <class L, template <class, class> class Compare>
-using CT_MergeSort = typename CT_MergeSortT<L, Compare, ListSize<L>>::type;
+using CT_MergeSort = typename CT_MergeSortT<L, Compare>::type;
 
 // Рекурсивный случай
-template <class L, template <class, class> class Compare, int ListSize>
-struct CT_MergeSortT {
+template <class L, template <class, class> class Compare>
+struct CT_MergeSortT<L, Compare, false> {
     using LeftRight = CT_Split<L>;
     using Left = CT_MergeSort<typename LeftRight::Left, Compare>;
     using Right = CT_MergeSort<typename LeftRight::Right, Compare>;
     using type = CT_Merge<Left, Right, Compare>;
 };
 
-// Базовый случай, когда список пуст
+// Базовый случай
 template <class L, template <class, class> class Compare>
-struct CT_MergeSortT<L, Compare, 0> {
-    using type = L;    
-};
-
-// Базовый случай, когда в списке только 1 элемент 
-template <class L, template <class, class> class Compare>
-struct CT_MergeSortT<L, Compare, 1> {
-    using type = L;    
+struct CT_MergeSortT<L, Compare, true> {
+    using type = L;
 };
 ```
 
@@ -127,8 +121,8 @@ static_assert(is_same<CT_Split<index_sequence<1, 2, 3, 4, 5> >::Left, index_sequ
 static_assert(is_same<CT_Split<index_sequence<1, 2, 3, 4, 5> >::Right, index_sequence<3, 4, 5>>::value);
 
 // Проверка алгоритма MergeSort.
-static_assert(std::is_same_v<CT_MergeSort<List<std::string, char, double, short>, CT_CMP>, List<char, short, double, std::string> >);
-static_assert(std::is_same_v<CT_MergeSort<index_sequence<8, 0, 9, 3, 2, 33, 13>, CT_CMP>, index_sequence<0, 2, 3, 8, 9, 13, 33> >);
+static_assert(std::is_same_v<CT_MergeSort<List<double, std::string, char, double, short>, CT_CMP>, List<char, short, double, double, std::string> >);
+static_assert(std::is_same_v<CT_MergeSort<index_sequence<8, 0, 9, 3, 400, 2, 33, 13>, CT_CMP>, index_sequence<0, 2, 3, 8, 9, 13, 33, 400> >);
 
 int main() {}
 ```

@@ -59,31 +59,24 @@ using CT_Split = typename CT_SplitT<L>::type;
 // Реализация главного алгоритма сортировки слиянием
 
 // Первичный шаблон
-template <class L, template <class, class> class Compare, int ListSize>
+template <class L, template <class, class> class Compare, bool = IsEmpty<L>::value or ContainsOne<L>::value>
 struct CT_MergeSortT;
 
 // Шаблон псевдонима
 template <class L, template <class, class> class Compare>
-using CT_MergeSort = typename CT_MergeSortT<L, Compare, ListSize<L>>::type;
+using CT_MergeSort = typename CT_MergeSortT<L, Compare>::type;
 
 // Рекурсивный случай
-template <class L, template <class, class> class Compare, int ListSize>
-struct CT_MergeSortT {
+template <class L, template <class, class> class Compare>
+struct CT_MergeSortT<L, Compare, false> {
     using LeftRight = CT_Split<L>;
     using Left = CT_MergeSort<typename LeftRight::Left, Compare>;
     using Right = CT_MergeSort<typename LeftRight::Right, Compare>;
     using type = CT_Merge<Left, Right, Compare>;
 };
 
-// Базовый случай, когда список пуст
+// Базовый случай
 template <class L, template <class, class> class Compare>
-struct CT_MergeSortT<L, Compare, 0> {
-    using type = L;    
+struct CT_MergeSortT<L, Compare, true> {
+    using type = L;
 };
-
-// Базовый случай, когда в списке только 1 элемент 
-template <class L, template <class, class> class Compare>
-struct CT_MergeSortT<L, Compare, 1> {
-    using type = L;    
-};
-

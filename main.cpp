@@ -27,7 +27,7 @@ static_assert(is_same<CT_Split<index_sequence<1, 2, 3, 4, 5> >::Left, index_sequ
 static_assert(is_same<CT_Split<index_sequence<1, 2, 3, 4, 5> >::Right, index_sequence<3, 4, 5>>::value);
 
 // Проверка алгоритма MergeSort.
-static_assert(std::is_same_v<CT_MergeSort<List<std::string, char, double, short>, CT_CMP>, List<char, short, double, std::string> >);
-static_assert(std::is_same_v<CT_MergeSort<index_sequence<8, 0, 9, 3, 2, 33, 13>, CT_CMP>, index_sequence<0, 2, 3, 8, 9, 13, 33> >);
+static_assert(std::is_same_v<CT_MergeSort<List<double, std::string, char, double, short>, CT_CMP>, List<char, short, double, double, std::string> >);
+static_assert(std::is_same_v<CT_MergeSort<index_sequence<8, 0, 9, 3, 400, 2, 33, 13>, CT_CMP>, index_sequence<0, 2, 3, 8, 9, 13, 33, 400> >);
 
 int main() {}

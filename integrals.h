@@ -37,3 +37,7 @@ struct EmptyListT<std::index_sequence<Nums...>> {
     using type = std::index_sequence<>;
 };
 
+template <>
+struct ContainsOne<std::index_sequence<>> {
+    static constexpr bool value = false;
+};

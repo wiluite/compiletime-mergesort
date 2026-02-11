@@ -37,3 +37,8 @@ template <class... Elems>
 struct EmptyListT<List<Elems...>> {
     using type = List<>;
 };
+
+template <>
+struct ContainsOne<List<>> {
+    static constexpr bool value = false;
+};
